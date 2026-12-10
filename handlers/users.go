@@ -38,12 +38,15 @@ func apiUserUpdateHandler(w http.ResponseWriter, r *http.Request) {
 		sendErrorJson(err, w, r)
 		return
 	}
+	id, apiKey := user.Id, user.ApiKey
 
 	err = DecodeJSON(r, &user)
 	if err != nil {
 		sendErrorJson(err, w, r)
 		return
 	}
+	// The path picks the user and the server owns the API key; the body may set neither.
+	user.Id, user.ApiKey = id, apiKey
 
 	if user.Password != "" {
 		user.Password = utils.HashPassword(user.Password)
@@ -104,6 +107,7 @@ func apiCreateUsersHandler(w http.ResponseWriter, r *http.Request) {
 		sendErrorJson(err, w, r)
 		return
 	}
+	user.Id = 0 // the database assigns the id, never the body
 
 	err = user.Create()
 	if err != nil {
