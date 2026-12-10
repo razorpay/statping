@@ -1,20 +1,5 @@
-import analyticsService from '@razorpay/universe-utils/analytics';
-import { getUserId } from './helper';
+// Analytics used @razorpay/universe-utils, a private package that CI can no
+// longer download. These stay as no-ops so callers don't change.
+export const initLumberjack = () => {};
 
-export const initLumberjack = () => {
-  analyticsService.init({
-    lumberjackAppName: 'external_status_page',
-    lumberjackApiKey: window.LUMBERJACK_API_KEY,
-    lumberjackApiUrl: window.LUMBERJACK_API_URL, 
-  });
-};
-
-export const analyticsTrack = (trackObj) => {
-  analyticsService.track({
-    ...trackObj,
-    properties: {
-      ...trackObj.properties,
-      userId: getUserId(),
-    },
-  });
-};
+export const analyticsTrack = () => {};
