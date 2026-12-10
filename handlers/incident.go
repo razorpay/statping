@@ -4,6 +4,7 @@ import (
 	"github.com/gorilla/mux"
 	"github.com/statping/statping/types/errors"
 	"github.com/statping/statping/types/incidents"
+	"github.com/statping/statping/types/services"
 	"github.com/statping/statping/utils"
 	"net/http"
 )
@@ -37,6 +38,16 @@ func apiIncidentUpdatesHandler(w http.ResponseWriter, r *http.Request) {
 	incid, _, err := findIncident(r)
 	if err != nil {
 		sendErrorJson(err, w, r)
+		return
+	}
+	// Same rule as findService: a private service's incidents are only for read-authenticated callers.
+	service, err := services.Find(incid.ServiceId)
+	if err != nil {
+		sendErrorJson(err, w, r)
+		return
+	}
+	if !service.Public.Bool && !IsReadAuthenticated(r) {
+		sendErrorJson(errors.NotAuthenticated, w, r)
 		return
 	}
 	returnJson(incid.Updates, w, r)

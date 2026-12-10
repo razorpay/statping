@@ -1,9 +1,13 @@
 package handlers
 
 import (
+	"fmt"
+	"github.com/statping/statping/types/null"
+	"github.com/statping/statping/types/users"
 	"github.com/statping/statping/utils"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"net/http"
 	"net/url"
 	"testing"
 )
@@ -166,4 +170,68 @@ func TestApiUsersRoutes(t *testing.T) {
 			require.Nil(t, err)
 		})
 	}
+}
+
+func TestPersonalApiKeyNeedsAdmin(t *testing.T) {
+	member := &users.User{Username: "keymember", Password: "password123", Email: "keymember@statping.com", Admin: null.NewNullBool(false)}
+	require.Nil(t, member.Create())
+	defer member.Delete()
+	admin := &users.User{Username: "keyadmin", Password: "password123", Email: "keyadmin@statping.com", Admin: null.NewNullBool(true)}
+	require.Nil(t, admin.Create())
+	defer admin.Delete()
+	require.Nil(t, UnsetTestENV(t))
+
+	rr, err := Request(HTTPTest{URL: "/api/users?api=" + member.ApiKey, Method: "GET"})
+	require.Nil(t, err)
+	assert.Equal(t, http.StatusUnauthorized, rr.Code, "a non-admin user's key must not unlock admin routes")
+
+	rr, err = Request(HTTPTest{URL: "/api/users?api=" + admin.ApiKey, Method: "GET"})
+	require.Nil(t, err)
+	assert.Equal(t, http.StatusOK, rr.Code)
+}
+
+func TestUserUpdateKeepsIdAndApiKey(t *testing.T) {
+	victim := &users.User{Username: "victimuser", Password: "password123", Email: "victim@statping.com"}
+	require.Nil(t, victim.Create())
+	defer victim.Delete()
+	edited := &users.User{Username: "editeduser", Password: "password123", Email: "edited@statping.com"}
+	require.Nil(t, edited.Create())
+	defer edited.Delete()
+	require.Nil(t, SetTestENV(t))
+	defer UnsetTestENV(t)
+
+	body := fmt.Sprintf(`{"id": %d, "api_key": "chosen-key", "username": "renameduser"}`, victim.Id)
+	rr, err := Request(HTTPTest{URL: fmt.Sprintf("/api/users/%d", edited.Id), Method: "POST", Body: body, HttpHeaders: []string{"Content-Type=application/json"}})
+	require.Nil(t, err)
+	assert.Equal(t, http.StatusOK, rr.Code)
+
+	gotVictim, err := users.Find(victim.Id)
+	require.Nil(t, err)
+	assert.Equal(t, "victimuser", gotVictim.Username, "the update must land on the user in the path, not the id in the body")
+	assert.Equal(t, victim.ApiKey, gotVictim.ApiKey)
+	gotEdited, err := users.Find(edited.Id)
+	require.Nil(t, err)
+	assert.Equal(t, "renameduser", gotEdited.Username)
+	assert.Equal(t, edited.ApiKey, gotEdited.ApiKey, "the update must not set api_key")
+}
+
+func TestUserCreateIgnoresBodyId(t *testing.T) {
+	existing := &users.User{Username: "existinguser", Password: "password123", Email: "existing@statping.com"}
+	require.Nil(t, existing.Create())
+	defer existing.Delete()
+	require.Nil(t, SetTestENV(t))
+	defer UnsetTestENV(t)
+
+	body := fmt.Sprintf(`{"id": %d, "username": "createduser", "email": "created@statping.com", "password": "password123"}`, existing.Id)
+	rr, err := Request(HTTPTest{URL: "/api/users", Method: "POST", Body: body, HttpHeaders: []string{"Content-Type=application/json"}})
+	require.Nil(t, err)
+	assert.Equal(t, http.StatusOK, rr.Code)
+
+	created, err := users.FindByUsername("createduser")
+	require.Nil(t, err)
+	defer created.Delete()
+	assert.NotEqual(t, existing.Id, created.Id)
+	gotExisting, err := users.Find(existing.Id)
+	require.Nil(t, err)
+	assert.Equal(t, "existinguser", gotExisting.Username)
 }

@@ -1,7 +1,13 @@
 package handlers
 
 import (
+	"fmt"
+	"github.com/statping/statping/types/core"
+	"github.com/statping/statping/types/incidents"
+	"github.com/statping/statping/types/services"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"net/http"
 	"testing"
 )
 
@@ -152,4 +158,33 @@ func TestIncidentsAPIRoutes(t *testing.T) {
 			assert.Nil(t, err)
 		})
 	}
+}
+
+func TestIncidentUpdatesOfPrivateServiceNeedAuth(t *testing.T) {
+	private, err := services.Find(6)
+	require.Nil(t, err)
+	require.False(t, private.Public.Bool, "sample service 6 is the private one")
+	public, err := services.Find(1)
+	require.Nil(t, err)
+	require.True(t, public.Public.Bool)
+
+	hidden := &incidents.Incident{Title: "private incident", Description: "on a private service", ServiceId: private.Id}
+	require.Nil(t, hidden.Create())
+	defer hidden.Delete()
+	shown := &incidents.Incident{Title: "public incident", Description: "on a public service", ServiceId: public.Id}
+	require.Nil(t, shown.Create())
+	defer shown.Delete()
+	require.Nil(t, UnsetTestENV(t))
+
+	rr, err := Request(HTTPTest{URL: fmt.Sprintf("/api/incidents/%d/updates", hidden.Id), Method: "GET"})
+	require.Nil(t, err)
+	assert.Equal(t, http.StatusUnauthorized, rr.Code)
+
+	rr, err = Request(HTTPTest{URL: fmt.Sprintf("/api/incidents/%d/updates", shown.Id), Method: "GET"})
+	require.Nil(t, err)
+	assert.Equal(t, http.StatusOK, rr.Code)
+
+	rr, err = Request(HTTPTest{URL: fmt.Sprintf("/api/incidents/%d/updates?api=%s", hidden.Id, core.App.ApiSecret), Method: "GET"})
+	require.Nil(t, err)
+	assert.Equal(t, http.StatusOK, rr.Code, "read-authenticated callers still see a private service's incident updates")
 }
