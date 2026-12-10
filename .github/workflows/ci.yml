@@ -78,13 +78,12 @@ jobs:
       - name: checkout
         id: checkout
         uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2.8.0
-      - name: format
-        uses: docker://golang:1.20.5-alpine
-        env:
-          GIT_TOKEN: ${{ secrets.GIT_TOKEN }}
+      - name: setup go
+        uses: actions/setup-go@bfdd3570ce990073878bf10f6b2d79082de49492 # v2.2.0
         with:
-          entrypoint: /bin/sh
-          args: ./scripts/run_tests.sh fmt drone
+          go-version: 1.20.5
+      - name: format
+        run: bash ./scripts/run_tests.sh fmt
 
   workflow_status:
     runs-on: [ubuntu-latest]
