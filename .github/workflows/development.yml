@@ -11,11 +11,11 @@ jobs:
   frontend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-go@v2
+      - uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2.8.0
+      - uses: actions/setup-go@bfdd3570ce990073878bf10f6b2d79082de49492 # v2.2.0
         with:
           go-version: 1.15.x
-      - uses: actions/setup-node@v1
+      - uses: actions/setup-node@f1f314fca9dfce2769ece7d933488f076716723e # v1.4.6
         with:
           node-version: 12.18.2
 
@@ -49,13 +49,13 @@ jobs:
         run: make clean generate compile
 
       - name: Upload Compiled Frontend (rice-box.go)
-        uses: actions/upload-artifact@v1
+        uses: actions/upload-artifact@3446296876d12d4e3a0f3145a3c87e67bf0a16b5 # v1.0.0
         with:
           name: static-rice-box
           path: ./source
 
       - name: Configure AWS credentials for Asset uploads
-        uses: aws-actions/configure-aws-credentials@v1
+        uses: aws-actions/configure-aws-credentials@67fbcbb121271f7775d2e7715933280b06314838 # v1.7.0
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -81,16 +81,16 @@ jobs:
             arch: amd64
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2.8.0
 
       - name: Download Compiled Frontend (rice-box.go)
-        uses: actions/download-artifact@v1
+        uses: actions/download-artifact@18f0f591fbc635562c815484d73b6e8e3980482e # v1.0.0
         with:
           name: static-rice-box
           path: ./source
 
       - name: Configure AWS credentials for Asset uploads
-        uses: aws-actions/configure-aws-credentials@v1
+        uses: aws-actions/configure-aws-credentials@67fbcbb121271f7775d2e7715933280b06314838 # v1.7.0
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -121,7 +121,7 @@ jobs:
         shell: bash
 
       - name: Build ${{ matrix.platform }}/${{ matrix.arch }}
-        uses: crazy-max/ghaction-xgo@v1
+        uses: crazy-max/ghaction-xgo@70cddecfe3f5845f98643340b4ba32e4b67c83d4 # v1.8.0
         env:
           VERSION: ${{ env.VERSION }}
           COMMIT: ${{ github.sha }}
@@ -169,14 +169,14 @@ jobs:
           echo "compressed=statping-darwin-${{ matrix.arch }}.tar.gz" >> $GITHUB_ENV
 
       - name: Upload Compiled Statping Binary
-        uses: actions/upload-artifact@v1
+        uses: actions/upload-artifact@3446296876d12d4e3a0f3145a3c87e67bf0a16b5 # v1.0.0
         with:
           name: statping-${{ matrix.platform }}-${{ matrix.arch }}
           path: ./build
 
       - name: Upload Releases
         id: upload-assets
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ env.VERSION }}
@@ -214,11 +214,11 @@ jobs:
         options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
 
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-go@v2
+      - uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2.8.0
+      - uses: actions/setup-go@bfdd3570ce990073878bf10f6b2d79082de49492 # v2.2.0
         with:
           go-version: 1.15.x
-      - uses: actions/setup-node@v1
+      - uses: actions/setup-node@f1f314fca9dfce2769ece7d933488f076716723e # v1.4.6
         with:
           node-version: 12.18.2
 
@@ -233,7 +233,7 @@ jobs:
         shell: bash
 
       - name: Download Compiled Frontend (rice-box.go)
-        uses: actions/download-artifact@v1
+        uses: actions/download-artifact@18f0f591fbc635562c815484d73b6e8e3980482e # v1.0.0
         with:
           name: static-rice-box
           path: ./source
@@ -298,8 +298,8 @@ jobs:
     needs: frontend
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-go@v2
+      - uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2.8.0
+      - uses: actions/setup-go@bfdd3570ce990073878bf10f6b2d79082de49492 # v2.2.0
         with:
           go-version: 1.15.x
 
@@ -311,7 +311,7 @@ jobs:
         shell: bash
 
       - name: Download Compiled Frontend (rice-box.go)
-        uses: actions/download-artifact@v1
+        uses: actions/download-artifact@18f0f591fbc635562c815484d73b6e8e3980482e # v1.0.0
         with:
           name: static-rice-box
           path: ./source
@@ -329,7 +329,7 @@ jobs:
           API_SECRET=demosecret123 statping --port=8585 > /dev/null &
           sleep 5
       - name: Postman SQLite Tests
-        uses: matt-ball/newman-action@master
+        uses: matt-ball/newman-action@170d252f10d199d75d6be4c739b48a3bd5f15ece # v2.0.0
         with:
           apiKey: ${{ secrets.POSTMAN_API }}
           collection: ./dev/postman.json
@@ -352,8 +352,8 @@ jobs:
         options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
 
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-go@v2
+      - uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2.8.0
+      - uses: actions/setup-go@bfdd3570ce990073878bf10f6b2d79082de49492 # v2.2.0
         with:
           go-version: 1.15.x
 
@@ -365,7 +365,7 @@ jobs:
         shell: bash
 
       - name: Download Compiled Frontend (rice-box.go)
-        uses: actions/download-artifact@v1
+        uses: actions/download-artifact@18f0f591fbc635562c815484d73b6e8e3980482e # v1.0.0
         with:
           name: static-rice-box
           path: ./source
@@ -385,7 +385,7 @@ jobs:
           API_SECRET=demosecret123 statping --port=8585 > /dev/null &
           sleep 5
       - name: Postman MySQL Tests
-        uses: matt-ball/newman-action@master
+        uses: matt-ball/newman-action@170d252f10d199d75d6be4c739b48a3bd5f15ece # v2.0.0
         with:
           apiKey: ${{ secrets.POSTMAN_API }}
           collection: ./dev/postman.json
@@ -409,8 +409,8 @@ jobs:
         options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
 
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/setup-go@v2
+      - uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2.8.0
+      - uses: actions/setup-go@bfdd3570ce990073878bf10f6b2d79082de49492 # v2.2.0
         with:
           go-version: 1.15.x
 
@@ -422,7 +422,7 @@ jobs:
         shell: bash
 
       - name: Download Compiled Frontend (rice-box.go)
-        uses: actions/download-artifact@v1
+        uses: actions/download-artifact@18f0f591fbc635562c815484d73b6e8e3980482e # v1.0.0
         with:
           name: static-rice-box
           path: ./source
@@ -440,7 +440,7 @@ jobs:
           API_SECRET=demosecret123 statping --port=8585 > /dev/null &
           sleep 5
       - name: Postman Postgres Tests
-        uses: matt-ball/newman-action@master
+        uses: matt-ball/newman-action@170d252f10d199d75d6be4c739b48a3bd5f15ece # v2.0.0
         with:
           apiKey: ${{ secrets.POSTMAN_API }}
           collection: ./dev/postman.json
@@ -453,17 +453,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Statping Repo
-        uses: actions/checkout@v2
+        uses: actions/checkout@0717577d45739eb3c851188b29f50ed6c0b2194e # v2.8.0
 
       - name: Setting ENV's
         run: echo "VERSION=$(cat version.txt)" >> $GITHUB_ENV
         shell: bash
 
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v1
+        uses: docker/setup-qemu-action@27d0a4f181a40b142cce983c5393082c365d1480 # v1.2.0
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v1
+        uses: docker/setup-buildx-action@f211e3e9ded2d9377c8cadc4489a4e38014bc4c9 # v1.7.0
         id: buildx
         with:
           install: true
@@ -475,7 +475,7 @@ jobs:
         run: echo "${DOCKER_PASSWORD}" | docker login --username "${DOCKER_USERNAME}" --password-stdin
 
       - name: Cache Docker layers
-        uses: actions/cache@v2
+        uses: actions/cache@2f8e54208210a422b2efd51efaa6bd6d7ca8920f # v3.4.3
         id: buildx-docker-master
         with:
           path: /tmp/.buildx-cache
