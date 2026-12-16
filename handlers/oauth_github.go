@@ -85,28 +85,15 @@ func returnGithubOrganizations(token, username string) ([]githubOrgs, error) {
 	return orgs, nil
 }
 
+// validateGithub fails closed: an empty allow-list permits nobody
 func validateGithub(ghUser githubUser, orgs []githubOrgs) bool {
 	auth := core.App.OAuth
-	if auth.GithubUsers == "" && auth.GithubOrgs == "" {
+	if inAllowList(auth.GithubUsers, ghUser.Login) {
 		return true
 	}
-
-	if auth.GithubUsers != "" {
-		users := strings.Split(auth.GithubUsers, ",")
-		for _, u := range users {
-			if strings.ToLower(ghUser.Login) == strings.ToLower(u) {
-				return true
-			}
-		}
-	}
-	if auth.GithubOrgs != "" {
-		orgsAllowed := strings.Split(auth.GithubOrgs, ",")
-		for _, o := range orgsAllowed {
-			for _, org := range orgs {
-				if strings.ToLower(o) == strings.ToLower(org.Login) {
-					return true
-				}
-			}
+	for _, org := range orgs {
+		if inAllowList(auth.GithubOrgs, org.Login) {
+			return true
 		}
 	}
 	return false

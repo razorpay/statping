@@ -9,6 +9,7 @@ import (
 	"github.com/razorpay/statping/types/users"
 	"golang.org/x/oauth2"
 	"net/http"
+	"strings"
 )
 
 type oAuth struct {
@@ -56,4 +57,20 @@ func oauthLogin(oauth *oAuth, w http.ResponseWriter, r *http.Request) {
 	setJwtToken(user, w)
 
 	http.Redirect(w, r, core.App.Domain+"/dashboard", http.StatusPermanentRedirect)
+}
+
+// inAllowList reports whether any non-empty identity matches a non-empty entry of the comma-delimited list
+func inAllowList(list string, identities ...string) bool {
+	for _, entry := range strings.Split(list, ",") {
+		entry = strings.TrimSpace(entry)
+		if entry == "" {
+			continue
+		}
+		for _, id := range identities {
+			if id = strings.TrimSpace(id); id != "" && strings.EqualFold(id, entry) {
+				return true
+			}
+		}
+	}
+	return false
 }

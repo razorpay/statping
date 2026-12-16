@@ -8,7 +8,6 @@ import (
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
 	"net/http"
-	"strings"
 	"time"
 )
 
@@ -48,25 +47,12 @@ func googleOAuth(r *http.Request) (*oAuth, error) {
 	}, nil
 }
 
+// validateGoogle fails closed: an empty allow-list permits nobody
 func validateGoogle(info googleUserInfo) bool {
-	auth := core.App.OAuth
-	if auth.GoogleUsers == "" {
-		return true
+	if !info.VerifiedEmail {
+		return false
 	}
-
-	if auth.GoogleUsers != "" {
-		users := strings.Split(auth.GoogleUsers, ",")
-		for _, u := range users {
-			if strings.ToLower(info.Email) == strings.ToLower(u) {
-				return true
-			}
-			if strings.ToLower(info.Hd) == strings.ToLower(u) {
-				return true
-			}
-		}
-	}
-
-	return false
+	return inAllowList(core.App.OAuth.GoogleUsers, info.Email, info.Hd)
 }
 
 func returnGoogleInfo(token string) (googleUserInfo, error) {
