@@ -10,6 +10,9 @@ import (
 	"github.com/razorpay/statping/utils"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"io/ioutil"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
 )
@@ -67,4 +70,33 @@ func TestStatpingEmailerNotifier(t *testing.T) {
 		assert.Nil(t, err)
 	})
 
+}
+
+func TestStatpingEmailerPayloadOmitsSecrets(t *testing.T) {
+	utils.InitEnvs()
+	var body string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := ioutil.ReadAll(r.Body)
+		body = string(b)
+	}))
+	defer srv.Close()
+	old := statpingEmailerHost
+	statpingEmailerHost = srv.URL
+	defer func() { statpingEmailerHost = old }()
+
+	core.App = &core.Core{Name: "Status", Domain: "https://status.example.com", ApiSecret: "SECRET-API-VALUE"}
+	mailer := &statpingEmailer{&notifications.Notification{Host: null.NewNullString("ops@example.com")}}
+	svc := services.Service{
+		Id: 1, Name: "api", Type: "http", Domain: "https://user:SVCPASS@internal.example.com",
+		Headers:    null.NewNullString("Authorization=Bearer SVC-HEADER-TOKEN"),
+		PostData:   null.NewNullString(`{"password":"SVC-POST-SECRET"}`),
+		TLSCertKey: null.NewNullString("SVC-TLS-KEY"),
+	}
+	_, err := mailer.OnFailure(svc, failures.Failure{Issue: "timeout"})
+	require.Nil(t, err)
+	assert.Contains(t, body, "ops@example.com")
+	assert.Contains(t, body, `"name":"api"`)
+	for _, secret := range []string{"SECRET-API-VALUE", "api_secret", "SVCPASS", "SVC-HEADER-TOKEN", "SVC-POST-SECRET", "SVC-TLS-KEY"} {
+		assert.NotContains(t, body, secret)
+	}
 }

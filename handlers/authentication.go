@@ -56,6 +56,10 @@ func hasAuthorizationHeader(r *http.Request) bool {
 	if ok && len(tokens) >= 1 {
 		token = tokens[0]
 		token = strings.TrimPrefix(token, "Bearer ")
+		// an empty token or an empty API secret must never authenticate
+		if token == "" || core.App.ApiSecret == "" {
+			return false
+		}
 		if subtle.ConstantTimeCompare([]byte(token), []byte(core.App.ApiSecret)) == 1 {
 			return true
 		}
