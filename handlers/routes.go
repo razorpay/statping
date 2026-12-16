@@ -55,6 +55,8 @@ func Router() *mux.Router {
 		r.Use(basicAuthHandler)
 	}
 
+	r.Use(csrfGuard)
+
 	if !utils.Params.GetBool("DISABLE_LOGS") {
 		r.Use(sendLog)
 	}

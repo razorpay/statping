@@ -3,8 +3,10 @@ package handlers
 import (
 	"github.com/dgrijalva/jwt-go"
 	"github.com/pkg/errors"
+	"github.com/razorpay/statping/types/core"
 	"github.com/razorpay/statping/types/users"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -42,11 +44,13 @@ func setJwtToken(user *users.User, w http.ResponseWriter) (JwtClaim, string) {
 	user.Token = tokenString
 	// set cookies
 	http.SetCookie(w, &http.Cookie{
-		Name:    cookieName,
-		Value:   tokenString,
-		Expires: expirationTime,
-		MaxAge:  int(time.Duration(72 * time.Hour).Seconds()),
-		Path:    "/",
+		Name:     cookieName,
+		Value:    tokenString,
+		Expires:  expirationTime,
+		MaxAge:   int(time.Duration(72 * time.Hour).Seconds()),
+		Path:     "/",
+		SameSite: http.SameSiteLaxMode,
+		Secure:   core.App != nil && strings.HasPrefix(core.App.Domain, "https://"),
 	})
 	return jwtClaim, tokenString
 }

@@ -12,7 +12,9 @@ import (
 	"github.com/razorpay/statping/types/metrics"
 	"github.com/razorpay/statping/utils"
 	"io"
+	"mime"
 	"net/http"
+	"net/url"
 	"strings"
 )
 
@@ -71,6 +73,57 @@ func apiMiddleware(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// csrfGuard rejects cross-site state-changing requests that rely on the session cookie.
+// Requests authenticated with ?api= or an Authorization header are not ambient credentials.
+func csrfGuard(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet, http.MethodHead, http.MethodOptions, http.MethodTrace:
+			next.ServeHTTP(w, r)
+			return
+		}
+		if _, err := r.Cookie(cookieName); err != nil || hasAPIQuery(r) || hasAuthorizationHeader(r) {
+			next.ServeHTTP(w, r)
+			return
+		}
+		if !sameOrigin(r) {
+			http.Error(w, `{"error":"cross-site request rejected"}`, http.StatusForbidden)
+			return
+		}
+		if !allowedContentType(r) {
+			http.Error(w, `{"error":"unsupported content type"}`, http.StatusUnsupportedMediaType)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// sameOrigin checks Origin, falling back to Referer, against the request host
+func sameOrigin(r *http.Request) bool {
+	src := r.Header.Get("Origin")
+	if src == "" {
+		src = r.Header.Get("Referer")
+	}
+	u, err := url.Parse(src)
+	if err != nil || src == "" || u.Host == "" {
+		return false
+	}
+	if strings.EqualFold(u.Host, r.Host) {
+		return true
+	}
+	fwd := strings.TrimSpace(strings.Split(r.Header.Get("X-Forwarded-Host"), ",")[0])
+	return fwd != "" && strings.EqualFold(u.Host, fwd)
+}
+
+// allowedContentType permits the JSON and urlencoded bodies sent by the dashboard
+func allowedContentType(r *http.Request) bool {
+	if r.ContentLength == 0 && r.Header.Get("Content-Type") == "" {
+		return true
+	}
+	mt, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	return err == nil && (mt == "application/json" || mt == "application/x-www-form-urlencoded")
 }
 
 // sendLog is a http middleware that will log the duration of request and other useful fields
