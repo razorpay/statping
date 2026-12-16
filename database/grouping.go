@@ -4,9 +4,11 @@ import (
 	"errors"
 	"fmt"
 	"github.com/razorpay/statping/types"
+	apperrors "github.com/razorpay/statping/types/errors"
 	"github.com/razorpay/statping/utils"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strconv"
 	"time"
 )
@@ -153,6 +155,9 @@ func (t *TimeVar) FillMissing(current, end time.Time) ([]*TimeValue, error) {
 	return validSet, nil
 }
 
+// validOrderBy allows a single column name with an optional ASC/DESC.
+var validOrderBy = regexp.MustCompile(`(?i)^[a-z_][a-z0-9_]*(\s+(asc|desc))?$`)
+
 type isObject interface {
 	Db() Database
 }
@@ -205,6 +210,9 @@ func ParseQueries(r *http.Request, o isObject) (*GroupQuery, error) {
 	offset := utils.ToInt(fields.Get("offset"))
 	fill, _ := strconv.ParseBool(fields.Get("fill"))
 	orderBy := fields.Get("order")
+	if orderBy != "" && !validOrderBy.MatchString(orderBy) {
+		return nil, apperrors.InvalidOrder
+	}
 	if limit == 0 {
 		limit = 10000
 	}

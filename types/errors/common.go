@@ -22,6 +22,10 @@ var (
 		Err:  "ID needs to be an integer",
 		Code: 422,
 	}
+	InvalidOrder = &appError{
+		Err:  "invalid order parameter",
+		Code: 400,
+	}
 )
 
 func Missing(object interface{}, id interface{}) error {
