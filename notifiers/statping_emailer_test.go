@@ -92,11 +92,12 @@ func TestStatpingEmailerPayloadOmitsSecrets(t *testing.T) {
 		PostData:   null.NewNullString(`{"password":"SVC-POST-SECRET"}`),
 		TLSCertKey: null.NewNullString("SVC-TLS-KEY"),
 	}
-	_, err := mailer.OnFailure(svc, failures.Failure{Issue: "timeout"})
+	_, err := mailer.OnFailure(svc, failures.Failure{Issue: "Get https://internal.example.com/?token=ISSUE-TOKEN: timeout", Reason: "timeout"})
 	require.Nil(t, err)
 	assert.Contains(t, body, "ops@example.com")
 	assert.Contains(t, body, `"name":"api"`)
-	for _, secret := range []string{"SECRET-API-VALUE", "api_secret", "SVCPASS", "SVC-HEADER-TOKEN", "SVC-POST-SECRET", "SVC-TLS-KEY"} {
+	assert.Contains(t, body, `"reason":"timeout"`)
+	for _, secret := range []string{"SECRET-API-VALUE", "api_secret", "SVCPASS", "SVC-HEADER-TOKEN", "SVC-POST-SECRET", "SVC-TLS-KEY", "ISSUE-TOKEN", "internal.example.com", `"issue"`} {
 		assert.NotContains(t, body, secret)
 	}
 }

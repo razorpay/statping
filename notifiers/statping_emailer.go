@@ -83,7 +83,6 @@ type statpingSvc struct {
 }
 
 type statpingFailed struct {
-	Issue     string    `json:"issue"`
 	Reason    string    `json:"reason,omitempty"`
 	CreatedAt time.Time `json:"created_at"`
 }
@@ -93,7 +92,7 @@ func (s *statpingEmailer) newMail(srv services.Service, f failures.Failure) stat
 		Email:   s.Host.String,
 		Core:    statpingCore{Name: core.App.Name, Domain: core.App.Domain},
 		Service: statpingSvc{Id: srv.Id, Name: srv.Name, Type: srv.Type, Online: srv.Online},
-		Failure: statpingFailed{Issue: f.Issue, Reason: f.Reason, CreatedAt: f.CreatedAt},
+		Failure: statpingFailed{Reason: f.Reason, CreatedAt: f.CreatedAt},
 	}
 }
 
