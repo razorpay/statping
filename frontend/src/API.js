@@ -201,7 +201,7 @@ class Api {
   }
 
   async renewApiKeys() {
-    return axios.get('api/renew').then(response => (response.data))
+    return axios.post('api/renew').then(response => (response.data))
   }
 
   async logs() {
@@ -218,7 +218,7 @@ class Api {
 
   async theme_generate(create = true) {
     if (create) {
-      return axios.get('api/theme/create').then(response => (response.data))
+      return axios.post('api/theme/create').then(response => (response.data))
     } else {
       return axios.delete('api/theme').then(response => (response.data))
     }

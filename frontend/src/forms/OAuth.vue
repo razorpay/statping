@@ -200,6 +200,19 @@
                     </div>
                 </div>
               <div class="form-group row">
+                <label for="custom_endpoint_user" class="col-sm-4 col-form-label">User Info Endpoint</label>
+                <div class="col-sm-8">
+                  <input v-model="oauth.custom_endpoint_user" type="text" class="form-control" id="custom_endpoint_user" required>
+                </div>
+              </div>
+              <div class="form-group row">
+                <label for="custom_users" class="col-sm-4 col-form-label">Allowed Users</label>
+                <div class="col-sm-8">
+                  <input v-model="oauth.custom_users" type="text" class="form-control" id="custom_users" required>
+                  <small>Comma delimited list of allowed emails or usernames. Emails only match if the provider returns <code>email_verified</code>. Use usernames only if the provider keeps them unique.</small>
+                </div>
+              </div>
+              <div class="form-group row">
                 <label for="custom_scopes" class="col-sm-4 col-form-label">Scopes</label>
                 <div class="col-sm-8">
                   <input v-model="oauth.custom_scopes" type="text" class="form-control" id="custom_scopes">
@@ -281,6 +294,8 @@
               custom_client_secret: "",
               custom_endpoint_auth: "",
               custom_endpoint_token: "",
+              custom_endpoint_user: "",
+              custom_users: "",
               custom_scopes: "",
               custom_open_id: false,
             }

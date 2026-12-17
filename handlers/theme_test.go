@@ -13,7 +13,7 @@ func TestUnAuthenticatedThemeRoutes(t *testing.T) {
 		{
 			Name:           "No Authentication - Create Themes",
 			URL:            "/api/theme/create",
-			Method:         "GET",
+			Method:         "POST",
 			ExpectedStatus: 401,
 			BeforeTest:     UnsetTestENV,
 		},
@@ -55,7 +55,7 @@ func TestThemeRoutes(t *testing.T) {
 		{
 			Name:             "Create Theme Assets",
 			URL:              "/api/theme/create",
-			Method:           "GET",
+			Method:           "POST",
 			ExpectedStatus:   200,
 			ExpectedContains: []string{`"status":"success"`},
 			BeforeTest:       SetTestENV,

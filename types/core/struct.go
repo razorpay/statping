@@ -62,6 +62,8 @@ type OAuth struct {
 	CustomClientSecret  string        `gorm:"column:custom_client_secret" json:"custom_client_secret" scope:"admin"`
 	CustomEndpointAuth  string        `gorm:"column:custom_endpoint_auth" json:"custom_endpoint_auth"`
 	CustomEndpointToken string        `gorm:"column:custom_endpoint_token" json:"custom_endpoint_token" scope:"admin"`
+	CustomEndpointUser  string        `gorm:"column:custom_endpoint_user" json:"custom_endpoint_user"`
+	CustomUsers         string        `gorm:"column:custom_users" json:"custom_users" scope:"admin"`
 	CustomScopes        string        `gorm:"column:custom_scopes" json:"custom_scopes"`
 	CustomIsOpenID      null.NullBool `gorm:"column:custom_open_id" json:"custom_open_id"`
 }

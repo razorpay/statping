@@ -87,7 +87,6 @@
               if (auth.error) {
                   this.error = true
               } else if (auth.token) {
-                  this.$cookies.set("statping_auth", auth.token)
                   await this.$store.dispatch('loadAdmin')
                   this.$store.commit('setAdmin', auth.admin)
                   this.$store.commit('setLoggedIn', true)

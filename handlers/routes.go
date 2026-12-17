@@ -59,6 +59,9 @@ func Router() *mux.Router {
 		r.Use(sendLog)
 	}
 
+	// after sendLog, so rejected requests are still logged
+	r.Use(csrfGuard)
+
 	if utils.Params.GetBool("DEBUG") {
 		go func() {
 			log.Infoln("Starting pprof web server on http://0.0.0.0:9090")
@@ -101,7 +104,7 @@ func Router() *mux.Router {
 	//r.Handle("/api/setup", http.HandlerFunc(processSetupHandler)).Methods("POST")
 	api.Handle("/api/login", http.HandlerFunc(apiLoginHandler)).Methods("POST")
 	api.Handle("/api/logout", http.HandlerFunc(logoutHandler))
-	api.Handle("/api/renew", authenticated(apiRenewHandler, false))
+	api.Handle("/api/renew", authenticated(apiRenewHandler, false)).Methods("POST")
 	api.Handle("/api/core", authenticated(apiCoreHandler, false)).Methods("POST")
 	api.Handle("/api/logs", authenticated(logsHandler, false)).Methods("GET")
 	api.Handle("/api/logs/last", authenticated(logsLineHandler, false)).Methods("GET")
@@ -118,7 +121,7 @@ func Router() *mux.Router {
 	// API SCSS and ASSETS Routes
 	api.Handle("/api/theme", authenticated(apiThemeViewHandler, false)).Methods("GET")
 	api.Handle("/api/theme", authenticated(apiThemeSaveHandler, false)).Methods("POST")
-	api.Handle("/api/theme/create", authenticated(apiThemeCreateHandler, false)).Methods("GET")
+	api.Handle("/api/theme/create", authenticated(apiThemeCreateHandler, false)).Methods("POST")
 	api.Handle("/api/theme", authenticated(apiThemeRemoveHandler, false)).Methods("DELETE")
 
 	// API GROUPS Routes
