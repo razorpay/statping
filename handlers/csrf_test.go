@@ -173,3 +173,24 @@ func TestStateChangingRoutesRejectGet(t *testing.T) {
 		assert.Equal(t, http.StatusMethodNotAllowed, rr.Code, path)
 	}
 }
+
+func TestCSRFGuardAnonymousPublicRoutes(t *testing.T) {
+	for _, tc := range []struct{ method, path, ct string }{
+		{"GET", "/api/services", ""},
+		{"GET", "/api/services/1/hits_data", ""},
+		{"POST", "/api/login", "text/plain"},
+		{"POST", "/api/login", "application/x-www-form-urlencoded"},
+	} {
+		called := false
+		h := csrfGuard(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { called = true }))
+		r := httptest.NewRequest(tc.method, "http://status.example.com"+tc.path, strings.NewReader("x"))
+		if tc.ct != "" {
+			r.Header.Set("Content-Type", tc.ct)
+		}
+		r.Header.Set("Origin", "https://other.example")
+		rr := httptest.NewRecorder()
+		h.ServeHTTP(rr, r)
+		assert.True(t, called, tc.method+" "+tc.path)
+		assert.Equal(t, 200, rr.Code)
+	}
+}

@@ -84,6 +84,11 @@ func csrfGuard(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
+		// before setup there is no users database or API secret to check credentials against
+		if core.App == nil || !core.App.Setup {
+			next.ServeHTTP(w, r)
+			return
+		}
 		if _, err := r.Cookie(cookieName); err != nil || hasAPIQuery(r) || hasAuthorizationHeader(r) {
 			next.ServeHTTP(w, r)
 			return
