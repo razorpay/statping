@@ -48,6 +48,7 @@ func TestRequestLogsOmitCredentials(t *testing.T) {
 		utils.Log.SetLevel(oldLevel)
 	}()
 
+	querySecret, headerSecret, cookieSecret := utils.RandomString(32), utils.RandomString(32), utils.RandomString(32)
 	handlers := map[string]http.HandlerFunc{
 		"success": func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusOK) },
 		"error":   func(w http.ResponseWriter, r *http.Request) { sendErrorJson(errors.New("failed"), w, r) },
@@ -59,13 +60,13 @@ func TestRequestLogsOmitCredentials(t *testing.T) {
 				utils.Log.SetOutput(&out)
 				utils.Log.SetLevel(level)
 
-				req := httptest.NewRequest("GET", "/api/services?api=QUERYSECRET", nil)
-				req.Header.Set("Authorization", "Bearer HEADERSECRET")
-				req.Header.Set("Cookie", cookieName+"=COOKIESECRET")
+				req := httptest.NewRequest("GET", "/api/services?api="+querySecret, nil)
+				req.Header.Set("Authorization", "Bearer "+headerSecret)
+				req.Header.Set("Cookie", cookieName+"="+cookieSecret)
 				sendLog(handler).ServeHTTP(httptest.NewRecorder(), req)
 
 				assert.Contains(t, out.String(), "/api/services?api=REDACTED")
-				for _, secret := range []string{"QUERYSECRET", "HEADERSECRET", "COOKIESECRET"} {
+				for _, secret := range []string{querySecret, headerSecret, cookieSecret} {
 					assert.NotContains(t, out.String(), secret)
 					assert.NotContains(t, utils.GetLastLine().FormatForHtml(), secret)
 				}
