@@ -123,10 +123,11 @@ func sendErrorJson(err error, w http.ResponseWriter, r *http.Request) {
 	if ok {
 		errCode = e.Status()
 	}
-	log.WithField("url", r.URL.String()).
+	uri := loggableURL(r.URL)
+	log.WithField("url", uri).
 		WithField("method", r.Method).
 		WithField("code", errCode).
-		Errorln(fmt.Errorf("sending error response for %s: %s", r.URL.String(), err.Error()))
+		Errorln(fmt.Errorf("sending error response for %s: %s", uri, err.Error()))
 
 	returnJson(err, w, r)
 }

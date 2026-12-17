@@ -83,11 +83,12 @@ func sendLog(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 		t2 := utils.Now().Sub(t1)
-		log.WithFields(utils.ToFields(w, r)).
-			WithField("url", r.RequestURI).
+		// never log the raw request: its URI and headers carry credentials
+		uri := loggableURL(r.URL)
+		log.WithField("url", uri).
 			WithField("method", r.Method).
 			WithField("load_micro_seconds", t2.Microseconds()).
-			Infoln(fmt.Sprintf("%v (%v) | IP: %v", r.RequestURI, r.Method, r.Host))
+			Infoln(fmt.Sprintf("%v (%v) | IP: %v", uri, r.Method, r.Host))
 	})
 }
 
