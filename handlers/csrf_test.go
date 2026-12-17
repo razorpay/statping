@@ -133,4 +133,43 @@ func TestJwtCookieAttributes(t *testing.T) {
 	c := rr.Result().Cookies()[0]
 	assert.Equal(t, http.SameSiteLaxMode, c.SameSite)
 	assert.True(t, c.Secure)
+	assert.Equal(t, 24*60*60, c.MaxAge)
+	claims, err := parseToken(c.Value)
+	assert.Nil(t, err)
+	assert.WithinDuration(t, time.Now().Add(24*time.Hour), time.Unix(claims.ExpiresAt, 0), time.Minute)
+}
+
+func TestJwtCookieSecureFlag(t *testing.T) {
+	prevDomain := core.App.Domain
+	defer func() {
+		core.App.Domain = prevDomain
+		utils.Params.Set("SECURE_COOKIE", false)
+	}()
+	for _, tc := range []struct {
+		name   string
+		domain string
+		flag   bool
+		secure bool
+	}{
+		{"https domain", "https://status.example.com", false, true},
+		{"domain without scheme behind a TLS proxy", "status.example.com", true, true},
+		{"plain http", "http://localhost:8080", false, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			core.App.Domain = tc.domain
+			utils.Params.Set("SECURE_COOKIE", tc.flag)
+			rr := httptest.NewRecorder()
+			setJwtToken(&users.User{Username: "u"}, rr)
+			assert.Equal(t, tc.secure, rr.Result().Cookies()[0].Secure)
+		})
+	}
+}
+
+func TestStateChangingRoutesRejectGet(t *testing.T) {
+	router := Router()
+	for _, path := range []string{"/api/renew", "/api/theme/create"} {
+		rr := httptest.NewRecorder()
+		router.ServeHTTP(rr, httptest.NewRequest("GET", path, nil))
+		assert.Equal(t, http.StatusMethodNotAllowed, rr.Code, path)
+	}
 }
