@@ -40,14 +40,14 @@
                     <label for="github_secret" class="col-sm-4 col-form-label">Restrict Users</label>
                     <div class="col-sm-8">
                         <input v-model="oauth.gh_users" type="text" class="form-control" id="github_users" placeholder="octocat,hunterlong,jimbo123">
-                        <small>Optional comma delimited list of usernames</small>
+                        <small>Comma delimited list of usernames. Leaving this and Organizations empty blocks all GitHub logins</small>
                     </div>
                 </div>
                 <div class="form-group row">
                     <label for="github_secret" class="col-sm-4 col-form-label">Restrict Organizations</label>
                     <div class="col-sm-8">
                         <input v-model="oauth.gh_orgs" type="text" class="form-control" id="github_orgs" placeholder="statping,github">
-                        <small>Optional comma delimited list of Github Organizations</small>
+                        <small>Comma delimited list of Github Organizations. Leaving this and Users empty blocks all GitHub logins</small>
                     </div>
                 </div>
                 <div class="form-group row">
@@ -91,7 +91,7 @@
                     <label for="github_secret" class="col-sm-4 col-form-label">Restrict Users</label>
                     <div class="col-sm-8">
                         <input v-model="oauth.google_users" type="text" class="form-control" id="google_users" placeholder="info@gmail.com,example.com">
-                        <small>Optional comma delimited list of emails and/or domains</small>
+                        <small>Comma delimited list of emails and/or domains. Leaving this empty blocks all Google logins</small>
                     </div>
                 </div>
                 <div class="form-group row">
@@ -142,7 +142,7 @@
                     <label for="slack_secret" class="col-sm-4 col-form-label">Restrict Users</label>
                     <div class="col-sm-8">
                         <input v-model="oauth.slack_users" type="text" class="form-control" id="slack_users" placeholder="info@example.com,info@domain.net">
-                        <small>Optional comma delimited list of email addresses</small>
+                        <small>Comma delimited list of email addresses. Leaving this empty blocks all Slack logins</small>
                     </div>
                 </div>
                 <div class="form-group row">
