@@ -71,7 +71,6 @@
     "expect": "^25.1.0",
     "file-loader": "^5.0.2",
     "friendly-errors-webpack-plugin": "~1.7",
-    "github-wikito-converter": "^1.5.2",
     "html-webpack-plugin": "^4.0.0-beta.11",
     "jsdom": "^16.2.0",
     "jsdom-global": "^3.0.2",
@@ -97,6 +96,8 @@
   },
   "resolutions": {
     "axios": "0.36.0",
-    "follow-redirects": "^1.16.2"
+    "follow-redirects": "^1.16.2",
+    "micromatch": "^4.0.8",
+    "braces": "^3.0.3"
   }
 }
