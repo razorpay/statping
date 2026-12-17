@@ -53,6 +53,7 @@ func customOAuth(r *http.Request) (*oAuth, error) {
 
 type customUserInfo struct {
 	Email             string `json:"email"`
+	EmailVerified     bool   `json:"email_verified"`
 	PreferredUsername string `json:"preferred_username"`
 	Login             string `json:"login"`
 }
@@ -87,14 +88,21 @@ func returnCustomUserInfo(token string) (customUserInfo, error) {
 	return info, nil
 }
 
-// validateCustom fails closed: an empty allow-list permits nobody
+// validateCustom fails closed: an empty allow-list permits nobody.
+// Entries with an @ match only a verified email, so a user-chosen username can never stand in for one.
 func validateCustom(info customUserInfo) bool {
 	for _, u := range strings.Split(core.App.OAuth.CustomUsers, ",") {
 		u = strings.TrimSpace(u)
 		if u == "" {
 			continue
 		}
-		if strings.EqualFold(info.Email, u) || strings.EqualFold(info.username(), u) {
+		if strings.Contains(u, "@") {
+			if info.EmailVerified && strings.EqualFold(info.Email, u) {
+				return true
+			}
+			continue
+		}
+		if strings.EqualFold(info.username(), u) {
 			return true
 		}
 	}

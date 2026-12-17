@@ -209,7 +209,7 @@
                 <label for="custom_users" class="col-sm-4 col-form-label">Allowed Users</label>
                 <div class="col-sm-8">
                   <input v-model="oauth.custom_users" type="text" class="form-control" id="custom_users" required>
-                  <small>Comma delimited list of allowed emails or usernames</small>
+                  <small>Comma delimited list of allowed emails or usernames. Emails only match if the provider returns <code>email_verified</code>. Use usernames only if the provider keeps them unique.</small>
                 </div>
               </div>
               <div class="form-group row">

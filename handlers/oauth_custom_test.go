@@ -38,7 +38,8 @@ func customCallback() *http.Request {
 }
 
 func TestCustomOAuthRejectsUnvalidatedIdentity(t *testing.T) {
-	defer func() { core.App = nil }()
+	prev := core.App
+	defer func() { core.App = prev }()
 
 	tests := []struct {
 		Name       string
@@ -47,12 +48,16 @@ func TestCustomOAuthRejectsUnvalidatedIdentity(t *testing.T) {
 		UserStatus int
 		UserBody   string
 	}{
-		{"no user info endpoint", "", "a@example.com", 200, `{"email":"a@example.com"}`},
-		{"no allow-list", "/user", "", 200, `{"email":"a@example.com"}`},
-		{"user info non-2xx", "/user", "a@example.com", 401, `{"email":"a@example.com"}`},
+		{"no user info endpoint", "", "a@example.com", 200, `{"email":"a@example.com","email_verified":true}`},
+		{"no allow-list", "/user", "", 200, `{"email":"a@example.com","email_verified":true}`},
+		{"user info non-2xx", "/user", "a@example.com", 401, `{"email":"a@example.com","email_verified":true}`},
 		{"user info malformed", "/user", "a@example.com", 200, `not json`},
 		{"user info empty identity", "/user", "a@example.com", 200, `{}`},
-		{"identity not in allow-list", "/user", "b@example.com", 200, `{"email":"a@example.com"}`},
+		{"identity not in allow-list", "/user", "b@example.com", 200, `{"email":"a@example.com","email_verified":true}`},
+		{"username set to an allowed email", "/user", "a@example.com", 200, `{"email":"evil@example.com","email_verified":true,"preferred_username":"a@example.com"}`},
+		{"login set to an allowed email", "/user", "a@example.com", 200, `{"login":"a@example.com"}`},
+		{"unverified email", "/user", "a@example.com", 200, `{"email":"a@example.com","email_verified":false}`},
+		{"email verification missing", "/user", "a@example.com", 200, `{"email":"a@example.com"}`},
 	}
 	for _, v := range tests {
 		t.Run(v.Name, func(t *testing.T) {
@@ -70,14 +75,15 @@ func TestCustomOAuthRejectsUnvalidatedIdentity(t *testing.T) {
 }
 
 func TestCustomOAuthAllowedIdentity(t *testing.T) {
-	defer func() { core.App = nil }()
+	prev := core.App
+	defer func() { core.App = prev }()
 
 	tests := []struct {
 		Name     string
 		Users    string
 		UserBody string
 	}{
-		{"email match", "x@example.com, A@Example.com", `{"email":"a@example.com"}`},
+		{"email match", "x@example.com, A@Example.com", `{"email":"a@example.com","email_verified":true}`},
 		{"username match", "alice", `{"preferred_username":"Alice"}`},
 	}
 	for _, v := range tests {
