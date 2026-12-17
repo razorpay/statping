@@ -37,28 +37,7 @@ const webpackConfig = merge(commonConfig, {
     new BundleAnalyzerPlugin({
       analyzerPort: 9090
     })
-  ],
-  devServer: {
-    compress: true,
-    historyApiFallback: true,
-    hot: true,
-    open: true,
-    overlay: true,
-    port: 8888,
-    stats: {
-      normal: true
-    },
-  proxy: {
-      '/api': {
-          logLevel: 'debug',
-          target: 'http://0.0.0.0:8585'
-      },
-    '/scss': {
-      logLevel: 'debug',
-      target: 'http://0.0.0.0:8585'
-    }
-  }
-  }
+  ]
 });
 
 module.exports = webpackConfig;

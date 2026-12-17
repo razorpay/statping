@@ -2,10 +2,6 @@
 
 echo "Starting!"
 
-echo "Serving Vue frontend first..."
-
-cd frontend && yarn serve &
-
-echo "Now serving Vue, lets build the golang backend now..."
+echo "Building the golang backend..."
 
 modd -f dev/modd.conf
