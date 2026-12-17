@@ -99,5 +99,9 @@
     "webpack-dev-server": "~3.1",
     "webpack-hot-middleware": "~2.24",
     "webpack-merge": "~4.2"
+  },
+  "resolutions": {
+    "axios": "0.36.0",
+    "follow-redirects": "^1.16.2"
   }
 }
