@@ -25,6 +25,7 @@ postgres_sslmode: require
 remove_after: 720h0m0s
 sample_data: true
 sass: /usr/local/bin/sass
+secure_cookie: true
 use_assets: true
 use_cdn: false
 version: ""

@@ -3,10 +3,15 @@ package handlers
 import (
 	"github.com/dgrijalva/jwt-go"
 	"github.com/pkg/errors"
+	"github.com/razorpay/statping/types/core"
 	"github.com/razorpay/statping/types/users"
+	"github.com/razorpay/statping/utils"
 	"net/http"
+	"strings"
 	"time"
 )
+
+const sessionDuration = 24 * time.Hour
 
 type JwtClaim struct {
 	Username string `json:"username"`
@@ -26,7 +31,7 @@ func removeJwtToken(w http.ResponseWriter) {
 }
 
 func setJwtToken(user *users.User, w http.ResponseWriter) (JwtClaim, string) {
-	expirationTime := time.Now().Add(72 * time.Hour)
+	expirationTime := time.Now().Add(sessionDuration)
 	jwtClaim := JwtClaim{
 		Username: user.Username,
 		Admin:    user.Admin.Bool,
@@ -42,13 +47,23 @@ func setJwtToken(user *users.User, w http.ResponseWriter) (JwtClaim, string) {
 	user.Token = tokenString
 	// set cookies
 	http.SetCookie(w, &http.Cookie{
-		Name:    cookieName,
-		Value:   tokenString,
-		Expires: expirationTime,
-		MaxAge:  int(time.Duration(72 * time.Hour).Seconds()),
-		Path:    "/",
+		Name:     cookieName,
+		Value:    tokenString,
+		Expires:  expirationTime,
+		MaxAge:   int(sessionDuration.Seconds()),
+		Path:     "/",
+		SameSite: http.SameSiteLaxMode,
+		Secure:   secureCookie(),
 	})
 	return jwtClaim, tokenString
+}
+
+// secureCookie is true when SECURE_COOKIE is set (for TLS terminated at a proxy) or the domain is https
+func secureCookie() bool {
+	if utils.Params.GetBool("SECURE_COOKIE") {
+		return true
+	}
+	return core.App != nil && strings.HasPrefix(core.App.Domain, "https://")
 }
 
 func parseToken(token string) (JwtClaim, error) {
