@@ -54,25 +54,9 @@ func slackOAuth(r *http.Request) (*oAuth, error) {
 	}, nil
 }
 
+// validateSlack fails closed: an empty allow-list permits nobody
 func validateSlack(id slackIdentity) bool {
-	auth := core.App.OAuth
-	if auth.SlackUsers == "" {
-		return true
-	}
-
-	if auth.SlackUsers != "" {
-		users := strings.Split(auth.SlackUsers, ",")
-		for _, u := range users {
-			if strings.ToLower(u) == strings.ToLower(id.User.Email) {
-				return true
-			}
-			if strings.ToLower(u) == strings.ToLower(id.User.Name) {
-				return true
-			}
-		}
-	}
-
-	return false
+	return inAllowList(core.App.OAuth.SlackUsers, id.User.Email, id.User.Name)
 }
 
 // slackIdentity will query the Slack API to fetch the users ID, username, and email address.
