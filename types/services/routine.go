@@ -186,7 +186,7 @@ func CheckGrpc(s *Service, record bool) (*Service, error) {
 	// Upgrade GRPC connection if using TLS
 	// Force to connect on HTTP2 with TLS. Needed when using a reverse proxy such as nginx.
 	if s.VerifySSL.Bool {
-		h2creds := credentials.NewTLS(&tls.Config{NextProtos: []string{"h2"}})
+		h2creds := credentials.NewTLS(&tls.Config{MinVersion: tls.VersionTLS12, NextProtos: []string{"h2"}})
 		grpcOption = grpc.WithTransportCredentials(h2creds)
 	}
 

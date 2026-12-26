@@ -159,7 +159,7 @@ func (e *emailer) dialSend(email *emailOutgoing) error {
 	if e.ApiKey.String == "true" {
 		mailer.SSL = false
 	} else {
-		mailer.TLSConfig = &tls.Config{InsecureSkipVerify: true}
+		mailer.TLSConfig = &tls.Config{MinVersion: tls.VersionTLS12, InsecureSkipVerify: true}
 	}
 
 	m.SetAddressHeader("From", email.From, "Statping")

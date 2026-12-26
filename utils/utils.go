@@ -213,6 +213,7 @@ func HttpRequest(endpoint, method string, contentType interface{}, headers []str
 
 	transport := &http.Transport{
 		TLSClientConfig: &tls.Config{
+			MinVersion:         tls.VersionTLS12,
 			InsecureSkipVerify: !verifySSL,
 			ServerName:         verifyHost,
 			Renegotiation:      tls.RenegotiateOnceAsClient,
