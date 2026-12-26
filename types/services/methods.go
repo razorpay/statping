@@ -40,6 +40,7 @@ func (s *Service) LoadTLSCert() (*tls.Config, error) {
 	}
 
 	config := &tls.Config{
+		MinVersion:         tls.VersionTLS12,
 		Certificates:       []tls.Certificate{cert},
 		InsecureSkipVerify: s.TLSCertRoot.String == "",
 	}
