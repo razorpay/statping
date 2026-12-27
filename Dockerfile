@@ -2,7 +2,7 @@ ARG BUILDPLATFORM
 ARG GIT_COMMIT_HASH
 FROM razorpay/statping:base_$GIT_COMMIT_HASH AS base
 # Statping main Docker image that contains all required libraries
-FROM alpine:latest
+FROM alpine:latest@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 RUN apk --no-cache add libgcc libstdc++ ca-certificates curl jq && update-ca-certificates
 RUN apk add --update tzdata
 
